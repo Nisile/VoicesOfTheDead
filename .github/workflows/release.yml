@@ -1,0 +1,54 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate manifest.json
+        run: jq empty manifest.json
+
+      - name: Read manifest version
+        id: manifest
+        run: |
+          VERSION=$(jq -r .version_number manifest.json)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Verify tag matches manifest
+        run: |
+          TAG="${{ github.ref_name }}"
+          EXPECTED="v${{ steps.manifest.outputs.version }}"
+          if [ "$TAG" != "$EXPECTED" ]; then
+            echo "::error::Tag $TAG does not match manifest version $EXPECTED"
+            exit 1
+          fi
+
+      - name: Assemble ThunderStore zip
+        run: |
+          MOD="${{ github.event.repository.name }}"
+          VER="${{ steps.manifest.outputs.version }}"
+          ZIP_NAME="${MOD}-${VER}.zip"
+
+          mkdir -p /tmp/stage
+          cp manifest.json icon.png README.md CHANGELOG.md /tmp/stage/
+          mkdir -p "/tmp/stage/BepInEx/plugins/${MOD}"
+          cp "BepInEx/plugins/${MOD}/${MOD}.dll" "/tmp/stage/BepInEx/plugins/${MOD}/${MOD}.dll"
+
+          (cd /tmp/stage && zip -r "${ZIP_NAME}" .)
+          mv "/tmp/stage/${ZIP_NAME}" "$GITHUB_WORKSPACE/${ZIP_NAME}"
+          echo "ZIP_NAME=${ZIP_NAME}" >> "$GITHUB_ENV"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.ZIP_NAME }}
+          generate_release_notes: true

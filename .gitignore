@@ -1,0 +1,19 @@
+# Build artifacts
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.pdb
+
+# Local plugin build output (Linkoid.Repo.Plugin.Build)
+/plugins/
+
+# Game DLLs — НЕ коммитить (копирайт Semiwork)
+lib/
+REPO_Data/
+
+# IDE
+.idea/
+.vscode/
+*.swp

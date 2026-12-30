@@ -1,0 +1,9 @@
+{
+  "name": "VoicesOfTheDead",
+  "version_number": "1.0.0",
+  "website_url": "https://github.com/Nisile/VoicesOfTheDead",
+  "description": "Hear dead players' voice chat. Toggle listen (F8) and 2D/3D proximity mode (F9).",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2305"
+  ]
+}
